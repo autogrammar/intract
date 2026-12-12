@@ -4,7 +4,13 @@ import hashlib
 from dataclasses import dataclass
 
 from .models import ContractRecord, ContractSignature
-from .normalizer import normalize_action, normalize_label, normalize_many, normalize_requirement
+from .normalizer import (
+    normalize_action,
+    normalize_identifiers,
+    normalize_label,
+    normalize_many,
+    normalize_requirement,
+)
 
 
 @dataclass(frozen=True)
@@ -34,8 +40,8 @@ def _normalize_contract(record: ContractRecord) -> _NormalizedContract:
         action=normalize_action(contract.action),
         object_name=normalize_label(contract.object),
         domain=normalize_label(contract.domain),
-        inputs=frozenset(normalize_many(contract.inputs)),
-        outputs=frozenset(normalize_many(contract.outputs)),
+        inputs=frozenset(normalize_identifiers(contract.inputs)),
+        outputs=frozenset(normalize_identifiers(contract.outputs)),
         effects=frozenset(normalize_many(contract.effects)),
         forbidden=frozenset(normalize_many(contract.forbidden)),
         required=frozenset(normalize_requirement(item) for item in contract.required),
