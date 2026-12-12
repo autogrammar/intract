@@ -57,6 +57,30 @@ def normalize_many(values: Iterable[str] | None) -> tuple[str, ...]:
     return tuple(sorted(normalized))
 
 
+def normalize_identifier(value: str | None) -> str:
+    """Normalize a contract input/output name without stop-word or plural rules.
+
+    Parameters such as ``a`` are meaningful identifiers and must not be dropped
+    as English stop words. Singularization is also unsafe for names like
+    ``status``.
+    """
+    if not value:
+        return ""
+    text = str(value).strip()
+    text = re.sub(r"(?<=[a-z])(?=[A-Z])", "_", text)
+    text = text.replace("-", "_").replace("/", "_").replace(".", "_").replace(":", "_")
+    text = re.sub(r"[^A-Za-z0-9_]+", "_", text)
+    text = re.sub(r"_+", "_", text).strip("_").lower()
+    return text
+
+
+def normalize_identifiers(values: Iterable[str] | None) -> tuple[str, ...]:
+    if not values:
+        return ()
+    normalized = {normalize_identifier(value) for value in values if normalize_identifier(value)}
+    return tuple(sorted(normalized))
+
+
 def normalize_requirement(value: str) -> str:
     value = str(value).strip().replace(":", ".")
     parts = [part for part in value.split(".") if part]

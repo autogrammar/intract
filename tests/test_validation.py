@@ -20,6 +20,20 @@ def test_python_contract_passes():
     assert result.status == ValidationStatus.PASS
 
 
+def test_single_letter_input_is_preserved():
+    source = (
+        '# @intract.v1 scope:function intent:calculate:sum priority:1 domain:math '
+        'input:a,b output:number effect:none validate:input_presence,return_value\n'
+        'def add(a, b):\n'
+        '    return a + b\n'
+    )
+    record = extract_contract_records_from_text(source, file_path="calc.py")[0]
+    signature = build_signature(record)
+    assert signature.inputs == frozenset({"a", "b"})
+    result = validate_contract_against_source(signature, source)
+    assert result.status == ValidationStatus.PASS
+
+
 def test_typescript_contract_detects_network_violation():
     source = (
         '// @intract.v1 scope:function intent:validate:user_permission priority:1 domain:security '
